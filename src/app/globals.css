@@ -1,26 +1,215 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
+  --font-display: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-gold: var(--gold);
+  --color-ink: var(--ink);
+  --color-cream: var(--cream);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  --radius: 0.5rem;
+  --background: oklch(0.97 0.012 85);
+  --foreground: oklch(0.18 0.03 260);
+  --card: oklch(0.99 0.008 85);
+  --card-foreground: oklch(0.18 0.03 260);
+  --primary: oklch(0.22 0.05 260);
+  --primary-foreground: oklch(0.97 0.012 85);
+  --secondary: oklch(0.92 0.02 85);
+  --secondary-foreground: oklch(0.22 0.05 260);
+  --muted: oklch(0.93 0.015 85);
+  --muted-foreground: oklch(0.45 0.03 260);
+  --accent: oklch(0.72 0.14 65);
+  --accent-foreground: oklch(0.18 0.03 260);
+  --gold: oklch(0.72 0.14 65);
+  --ink: oklch(0.18 0.03 260);
+  --cream: oklch(0.97 0.012 85);
+  --border: oklch(0.85 0.015 85);
+  --ring: oklch(0.72 0.14 65);
+  --gradient-hero: radial-gradient(ellipse at top right, oklch(0.35 0.08 260 / 0.18), transparent 60%), linear-gradient(180deg, oklch(0.18 0.03 260), oklch(0.13 0.04 265));
+  --gradient-gold: linear-gradient(135deg, oklch(0.78 0.14 70), oklch(0.65 0.15 50));
+  --shadow-elegant: 0 30px 80px -30px oklch(0.18 0.03 260 / 0.35);
+  --shadow-soft: 0 10px 30px -15px oklch(0.18 0.03 260 / 0.2);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.01em;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@utility text-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+@utility bg-hero {
+  background: var(--gradient-hero);
+}
+
+@utility bg-gold-gradient {
+  background: var(--gradient-gold);
+}
+
+@utility shadow-elegant {
+  box-shadow: var(--shadow-elegant);
+}
+
+@utility shadow-soft {
+  box-shadow: var(--shadow-soft);
+}
+
+@utility hairline {
+  border-top: 1px solid var(--color-border);
+}
+
+/* Physics layer: every value below is written per-frame by src/hooks/*
+   directly onto the element's style, never via React state. Only opacity
+   and transform change here — shadow blur radii stay fixed so the browser
+   never repaints, only re-composites. */
+.surface {
+  --proximity: 0;
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --spot-x: 50%;
+  --spot-y: 50%;
+  --press: 0;
+  position: relative;
+  transform: perspective(900px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y))
+    translate3d(0, calc(var(--press) * 1px), 0);
+}
+
+.surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: var(--shadow-elegant);
+  opacity: var(--proximity);
+}
+
+.surface-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(220px circle at var(--spot-x) var(--spot-y), oklch(1 0 0 / 0.14), transparent 70%);
+  opacity: var(--proximity);
+  mix-blend-mode: soft-light;
+}
+
+.pressable {
+  --press: 0;
+  position: relative;
+  transform: translate3d(0, calc(var(--press) * 2px), 0);
+}
+
+.pressable::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(to bottom, oklch(1 0 0 / 0.18), transparent 60%);
+  opacity: var(--press);
+}
+
+.pressable::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 2px 6px oklch(0.18 0.03 260 / 0.45);
+  opacity: var(--press);
+}
+
+.nav-link {
+  --ripple: 0;
+  --dim: 0;
+  opacity: calc(1 - var(--dim) * 0.4);
+  font-variation-settings: "wght" calc(400 + var(--ripple) * 180);
+  transition: opacity 0.35s ease, font-variation-settings 0.35s ease, color 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-link {
+    transition: color 0.2s ease;
+  }
+}
+
+.glow-name {
+  --proximity: 0;
+  color: color-mix(in oklch, var(--color-ink) calc(70% + var(--proximity) * 30%), transparent);
+}
+
+/* A faint echo of the previous section's tone bleeding into the top of this
+   one, so crossing a light/dark boundary reads as one continuous space
+   rather than a hard cut. Lives entirely inside this section's own box. */
+.seam-top {
+  position: relative;
+}
+
+.seam-top::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 140px;
+  background: linear-gradient(to bottom, color-mix(in oklch, var(--seam-color, transparent) 16%, transparent), transparent);
+  pointer-events: none;
+}
+
+.seam-bottom {
+  position: relative;
+}
+
+.seam-bottom::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 140px;
+  background: linear-gradient(to top, color-mix(in oklch, var(--seam-color-bottom, transparent) 16%, transparent), transparent);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .surface,
+  .pressable {
+    transform: none !important;
+  }
+  .surface::after,
+  .surface-sheen,
+  .pressable::before,
+  .pressable::after {
+    display: none;
+  }
 }
